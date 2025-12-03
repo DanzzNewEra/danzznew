@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Auto Order Danzz</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      padding: 20px;
+    }
+    .container {
+      max-width: 430px;
+      margin: auto;
+      padding: 20px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #000;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+      margin-top: 15px;
+    }
+    .loading {
+      display: none;
+      text-align: center;
+      margin-top: 10px;
+    }
+    .loading span {
+      width: 8px;
+      height: 8px;
+      background: #000;
+      display: inline-block;
+      margin: 0 3px;
+      border-radius: 50%;
+      animation: bounce 0.7s infinite alternate;
+    }
+    .loading span:nth-child(2) { animation-delay: .2s; }
+    .loading span:nth-child(3) { animation-delay: .4s; }
+    @keyframes bounce { to { transform: translateY(-8px); } }
+
+    .pay-box {
+      background: #fafafa;
+      padding: 12px;
+      border-radius: 8px;
+      margin-top: 10px;
+      border: 1px solid #ddd;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Form Auto Order</h2>
+
+  <!-- NAMA TELEGRAM -->
+  <label>Nama Telegram:</label>
+  <input id="teleName" type="text"
+    style="width:100%;padding:10px;border-radius:6px;border:1px solid #ccc;">
+
+  <br><br>
+
+  <!-- PRODUK -->
+  <label>Pilih Produk:</label>
+  <select id="produk" 
+    style="width:100%;padding:10px;border-radius:6px;border:1px solid #ccc;">
+
+    <!-- ============================
+         DAFTAR PRODUK DI SINI
+         KAMU TINGGAL EDIT / TAMBAH
+       ============================ -->
+
+    <option value="JASA RUN BOT">JASA RUN BOT 5K</option>
+    <option value="JASA BUAT SC">JASA BUAT SC 10K</option>
+    <option value="PANEL UNLI">PANEL UNLI 5K</option>
+    <option value="PATNER">PATNER 10K</option>
+    <option value="BASE ALWAYS TRI">BASE 10K</option>
+
+  </select>
+
+  <br><br>
+
+  <!-- PAYMENT -->
+  <label>Metode Pembayaran:</label>
+  <select id="payment" 
+    style="width:100%;padding:10px;border-radius:6px;border:1px solid #ccc;">
+    <option value="DANA">DANA (085766733208)</option>
+    <option value="QRIS">QRIS (Scan QR di bawah)</option>
+  </select>
+
+  <!-- PAYMENT INFO -->
+  <div class="pay-box">
+    <b>DANA:</b> 085766733208
+    <br><br>
+    <b>QRIS:</b><br>
+    <!-- Kamu isi gambar QRIS-mu di sini -->
+    <img id="qris-img" src="URL_QRIS_KAMU"
+      style="width:100%;border-radius:6px;">
+  </div>
+
+  <!-- BUTTON -->
+  <button onclick="sendOrder()">Kirim Order</button>
+
+  <!-- LOADING -->
+  <div class="loading" id="loading">
+    <span></span><span></span><span></span>
+    <p>Mengirim ke WhatsApp...</p>
+  </div>
+
+  <!-- RESULT -->
+  <p id="result" style="text-align:center;margin-top:10px;"></p>
+</div>
+
+<script>
+async function sendOrder() {
+  const name = document.getElementById("teleName").value;
+  const produk = document.getElementById("produk").value;
+  const payment = document.getElementById("payment").value;
+
+  const loading = document.getElementById("loading");
+  const result = document.getElementById("result");
+
+  if (!name || !produk) {
+    result.innerHTML = "❌ Isi semua form!";
+    return;
+  }
+
+  loading.style.display = "block";
+  result.innerHTML = "";
+
+  const res = await fetch("/order", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, produk, payment })
+  });
+
+  const data = await res.json();
+  loading.style.display = "none";
+  result.innerHTML = data.msg;
+}
+</script>
+
+</body>
+</html>
